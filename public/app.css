@@ -9,4 +9,7 @@ input,select,textarea{font:inherit;background:#12161c;color:inherit;border:1px s
 button,.link{font:inherit;font-weight:700;background:#ff5a36;color:#160702;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;text-decoration:none}
 .ghost,li .link,li button{background:transparent;color:#eef0f3;border:1px solid #39424f;font-weight:600;font-size:14px;padding:7px 11px}
 button:disabled{opacity:.5}:focus-visible{outline:3px solid #6bb2ff;outline-offset:2px}
+.check{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}.check input{width:18px;height:18px}
+input[type=color]{height:46px;padding:4px;cursor:pointer}
+.logo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.logo img{max-height:56px;max-width:220px;background:#777;border-radius:6px;padding:4px}
 .row{display:flex;flex-wrap:wrap;gap:8px}ul{list-style:none}li{border-top:1px solid #2c3440;padding:14px 0;overflow-wrap:anywhere}li p{color:#98a3b3;font-size:14px;margin-bottom:8px}

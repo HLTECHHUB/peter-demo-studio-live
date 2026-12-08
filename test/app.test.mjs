@@ -40,6 +40,16 @@ test('sales walkthrough', async () => {
   assert.match((await call(`/api/demos/${demo.id}/html`)).headers.get('content-disposition'), /renamed\.html/);
 });
 
+test('logo and color', () => {
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  const html = render({ ...shop, template: 'street', logo: png, color: '#112a66' });
+  assert.ok(html.includes(png) && html.includes('#112A66') && !html.includes('#FF4D16'));
+  assert.ok(html.includes('background:#112A66;color:#FFFFFF'));
+  assert.ok(render({ ...shop, color: '' }).includes('#C9A15A'));
+  assert.throws(() => render({ ...shop, logo: 'data:image/svg+xml;base64,AAAA' }), /PNG/);
+  assert.throws(() => render({ ...shop, color: 'red;}' }), /color/);
+});
+
 test('input validation', () => {
   assert.throws(() => render({ ...shop, businessName: ' ' }), /required/);
   assert.throws(() => render({ ...shop, email: 'a@b.co?bcc=x@y.co' }), /valid/);

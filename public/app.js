@@ -1,6 +1,32 @@
 const $ = id => document.getElementById(id);
 const form = $('demo');
 let editing = null;
+let logo = '';
+
+function setLogo(value) {
+  logo = value || '';
+  $('logoPreview').hidden = !logo;
+  if (logo) $('logoImg').src = logo; else $('logoImg').removeAttribute('src');
+}
+function syncColor() {
+  const on = form.elements.customColor.checked;
+  form.elements.color.hidden = !on;
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(form.elements.color.value.slice(i, i + 2), 16) / 255)
+    .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  $('colorWarning').hidden = !on || (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) / 0.0527 >= 3;
+}
+// Shrink the upload in the browser so every demo stays small.
+async function shrink(file) {
+  const image = await createImageBitmap(file).catch(() => { throw new Error('That file is not a readable image.'); });
+  for (let width = 520; width >= 120; width = Math.floor(width * 0.75)) {
+    const scale = Math.min(1, width / image.width, width / 2.5 / image.height);
+    const canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(image.width * scale)), height: Math.max(1, Math.round(image.height * scale)) });
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    const url = canvas.toDataURL('image/webp', 0.9);
+    if (url.length <= 150000) return url;
+  }
+  throw new Error('That logo is too large. Try a simpler image.');
+}
 
 const say = text => { $('message').textContent = text; };
 function show(signedIn) {
@@ -21,13 +47,19 @@ function el(tag, text, props = {}) {
   return node;
 }
 function reset() {
-  editing = null; form.reset();
+  editing = null; form.reset(); setLogo(''); syncColor();
   try { form.email.value = localStorage.getItem('peterEmail') || ''; } catch {}
   $('formTitle').textContent = 'New demo'; $('save').textContent = 'Generate preview'; $('cancel').hidden = true;
 }
 function edit(demo) {
   editing = demo.id;
-  for (const [k, v] of Object.entries(demo.data)) if (form.elements[k]) form.elements[k].value = Array.isArray(v) ? v.join('\n') : v;
+  form.reset();
+  for (const [k, v] of Object.entries(demo.data)) if (form.elements[k] && !['color', 'logoBox'].includes(k)) form.elements[k].value = Array.isArray(v) ? v.join('\n') : v;
+  setLogo(demo.data.logo);
+  form.elements.logoBox.checked = Boolean(demo.data.logoBox);
+  form.elements.customColor.checked = Boolean(demo.data.color);
+  if (demo.data.color) form.elements.color.value = demo.data.color;
+  syncColor();
   $('formTitle').textContent = `Editing ${demo.data.businessName}`; $('save').textContent = 'Save changes'; $('cancel').hidden = false;
   form.scrollIntoView({ behavior: 'smooth' });
 }
@@ -64,7 +96,9 @@ $('login').onsubmit = run(async e => {
 });
 form.onsubmit = run(async e => {
   e.preventDefault();
-  const data = Object.fromEntries(new FormData(form));
+  const { logoFile, customColor, ...data } = Object.fromEntries(new FormData(form));
+  data.logo = logo;
+  data.color = customColor ? data.color : '';
   $('save').disabled = true;
   try {
     if (editing) await api(`/api/demos/${editing}`, 'PATCH', { data });
@@ -75,6 +109,15 @@ form.onsubmit = run(async e => {
   } finally { $('save').disabled = false; }
 });
 $('cancel').onclick = reset;
+form.elements.customColor.onchange = syncColor;
+form.elements.color.oninput = syncColor;
+form.elements.logoFile.onchange = run(async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $('save').disabled = true;
+  try { setLogo(await shrink(file)); say(''); } finally { $('save').disabled = false; e.target.value = ''; }
+});
+$('logoRemove').onclick = () => setLogo('');
 $('logout').onclick = run(async () => { await api('/api/logout', 'POST', {}); show(false); say('Signed out.'); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');

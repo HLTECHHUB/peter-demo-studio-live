@@ -12,13 +12,13 @@ const files = Object.fromEntries([
   ['/icon-192.png', 'icon-192.png', 'image/png'], ['/icon-512.png', 'icon-512.png', 'image/png'],
 ].map(([path, file, type]) => [path, { type, body: readFileSync(new URL(`./public/${file}`, import.meta.url)) }]));
 
-const APP_CSP = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+const APP_CSP = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 // Preview pages may run only the template's own script, identified by its hash.
 const pageCsp = html => {
   const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
   return `default-src 'none'; script-src 'sha256-${createHash('sha256').update(script).digest('base64')}'; ` +
     "style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
-    "img-src https://images.unsplash.com https://images.leadconnectorhq.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    "img-src data: https://images.unsplash.com https://images.leadconnectorhq.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 };
 
 const send = (res, status, body, headers = {}) => {
@@ -75,7 +75,7 @@ function limitLogin(req) {
 async function readJson(req) {
   if (!req.headers['content-type']?.startsWith('application/json')) throw new HttpError(415, 'Send JSON.');
   let raw = '';
-  for await (const chunk of req) { raw += chunk; if (raw.length > 20000) throw new HttpError(413, 'Request is too large.'); }
+  for await (const chunk of req) { raw += chunk; if (raw.length > 220000) throw new HttpError(413, 'Request is too large.'); }
   try { return JSON.parse(raw || '{}') ?? {}; } catch { throw new HttpError(400, 'Invalid JSON.'); }
 }
 

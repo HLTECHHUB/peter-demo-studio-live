@@ -15,6 +15,12 @@
   <form id="demo" class="card">
     <h2 id="formTitle">New demo</h2>
     <label>Template<select name="template"><option value="street">Street (orange)</option><option value="luxe">Luxe (gold)</option></select></label>
+    <label>Logo <small>optional, PNG, JPG or WebP</small><input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+    <div id="logoPreview" class="logo" hidden><img id="logoImg" alt="Chosen logo"><button type="button" id="logoRemove" class="ghost">Remove logo</button></div>
+    <label class="check"><input type="checkbox" name="logoBox"> White box behind the logo <small>for dark logos</small></label>
+    <label class="check"><input type="checkbox" name="customColor"> Use my own accent color <small>instead of orange or gold</small></label>
+    <input type="color" name="color" value="#1E90FF" aria-label="Accent color" hidden>
+    <small id="colorWarning" hidden>This color is dark and will be hard to read on the site's black background. A brighter shade works better.</small>
     <label>Business name<input name="businessName" maxlength="80" required></label>
     <label>Service area<input name="serviceArea" maxlength="80" required></label>
     <label>Headline <small>optional</small><input name="headline" maxlength="120"></label>

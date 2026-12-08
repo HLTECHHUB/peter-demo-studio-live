@@ -8,7 +8,7 @@ revoke all on public.peter_members from anon, authenticated;
 create table public.peter_demos (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[A-Za-z0-9_-]{16,64}$'),
-  data jsonb not null check (pg_column_size(data) < 8000),
+  data jsonb not null check (pg_column_size(data) < 250000),
   active boolean not null default true,
   created_by uuid default auth.uid() references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),

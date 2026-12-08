@@ -20,7 +20,7 @@ Run locally with `node --env-file=.env server.mjs` (see `.env.example`). Run tes
 5. Deactivate to take the link down, reactivate to restore it, or download the HTML.
 
 ## Fields
-Business name, service area and Peter's email are required. Headline, description and up to ten services are optional.
+Business name, service area and Peter's email are required. A logo (shrunk in the browser) and a custom accent color are optional. Headline, description and up to ten services are optional.
 Services decide which cards show (tint, paint protection, ceramic coating, wraps); others are listed underneath. With no services
 entered, all four show. The tint lab and film options show only when tint is offered.
 

@@ -13,6 +13,19 @@ const text = (v, label, max, required = false) => {
   return s;
 };
 
+const color = v => {
+  const s = String(v ?? '').trim();
+  if (s && !/^#[0-9a-fA-F]{6}$/.test(s)) throw new ValidationError('Pick a color in #RRGGBB form.');
+  return s.toUpperCase();
+};
+// Raster images only (no SVG, which can carry scripts). The app shrinks uploads before sending them.
+const logo = v => {
+  const s = String(v ?? '');
+  if (s && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s)) throw new ValidationError('The logo must be a PNG, JPG or WebP image.');
+  if (s.length > 150000) throw new ValidationError('That logo is too large. Try a smaller image.');
+  return s;
+};
+
 export function validate(input = {}) {
   const template = String(input.template ?? '');
   if (!DESIGNS.includes(template)) throw new ValidationError('Choose a template.');
@@ -30,6 +43,9 @@ export function validate(input = {}) {
     description: text(input.description, 'Description', 500),
     services,
     email,
+    color: color(input.color),
+    logo: logo(input.logo),
+    logoBox: input.logoBox === true || input.logoBox === 'on',
   };
 }
 
@@ -55,6 +71,7 @@ function shopData(d) {
     : [has.tint ? 'Tinting' : 'Detailing', 'done right.'];
   return {
     name: d.businessName, area: d.serviceArea, line1, line2,
+    logo: d.logo, noLogo: !d.logo, logoBg: d.logoBox ? '#FFFFFF' : 'transparent', logoPad: d.logoBox ? '8px 12px' : '0',
     description: d.description || `${marquee.slice(0, 4).join(', ')} for drivers in ${d.serviceArea}.`,
     strip: marquee.slice(0, 4).join(' · ').toUpperCase(), marquee,
     tint: has.tint, has, num, extras, hasExtras: extras.length > 0,
@@ -62,10 +79,28 @@ function shopData(d) {
   };
 }
 
+const ACCENT = { street: '#FF4D16', luxe: '#C9A15A' };
+
+const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+
+// Swap the template's accent for the chosen color, with white text on it when black would be unreadable.
+function recolor(html, template, accent) {
+  const base = ACCENT[template];
+  if (!accent || accent === base) return html;
+  const on = luminance(accent) > 0.179 ? '#08090B' : '#FFFFFF';
+  return html
+    .replaceAll(`background:${base};color:#08090B`, `background:${accent};color:${on}`)
+    .replaceAll(`bg: '${base}', fg: '#08090B'`, `bg: '${accent}', fg: '${on}'`)
+    .replaceAll("? '#08090B' : '#F5F5F2'", `? '${on}' : '#F5F5F2'`)
+    .replaceAll(base, accent);
+}
+
 export function render(input) {
   const d = validate(input);
   const shop = JSON.stringify(shopData(d)).replace(/</g, '\\u003c');
-  return templates[d.template]
+  return recolor(templates[d.template], d.template, d.color)
     .replace('/*SHOP*/null', () => shop)
     .replace('__TITLE__', () => esc(`${d.businessName} | ${d.serviceArea} | Website concept`));
 }
