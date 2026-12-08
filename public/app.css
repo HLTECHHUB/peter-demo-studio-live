@@ -1,0 +1,12 @@
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:#12161c;color:#eef0f3;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;padding:18px;max-width:1100px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}h1{font-size:22px}h2{font-size:18px;margin-bottom:6px}
+#message{min-height:24px;margin-bottom:8px;color:#ffc857}
+.card{background:#1b212a;border:1px solid #2c3440;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}
+#login{max-width:380px;margin:30px auto}main{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}@media(min-width:820px){main{grid-template-columns:1fr 1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600}small{color:#98a3b3;font-weight:400}
+input,select,textarea{font:inherit;background:#12161c;color:inherit;border:1px solid #39424f;border-radius:8px;padding:10px;width:100%}
+button,.link{font:inherit;font-weight:700;background:#ff5a36;color:#160702;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;text-decoration:none}
+.ghost,li .link,li button{background:transparent;color:#eef0f3;border:1px solid #39424f;font-weight:600;font-size:14px;padding:7px 11px}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid #6bb2ff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}ul{list-style:none}li{border-top:1px solid #2c3440;padding:14px 0;overflow-wrap:anywhere}li p{color:#98a3b3;font-size:14px;margin-bottom:8px}

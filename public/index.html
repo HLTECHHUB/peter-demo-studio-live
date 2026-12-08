@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peter's Demo Studio</title><meta name="theme-color" content="#12161c">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script></head><body>
+<header><h1>Peter's Demo Studio</h1><button id="logout" class="ghost" hidden>Sign out</button></header>
+<p id="message" role="status" aria-live="polite"></p>
+<form id="login" class="card" hidden>
+  <h2>Sales sign in</h2>
+  <label>Email<input name="email" type="email" autocomplete="username" required></label>
+  <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+  <button>Sign in</button>
+</form>
+<main id="studio" hidden>
+  <form id="demo" class="card">
+    <h2 id="formTitle">New demo</h2>
+    <label>Template<select name="template"><option value="street">Street (orange)</option><option value="luxe">Luxe (gold)</option></select></label>
+    <label>Business name<input name="businessName" maxlength="80" required></label>
+    <label>Service area<input name="serviceArea" maxlength="80" required></label>
+    <label>Headline <small>optional</small><input name="headline" maxlength="120"></label>
+    <label>Description <small>optional</small><textarea name="description" maxlength="500" rows="3"></textarea></label>
+    <label>Verified services <small>optional, one per line, up to ten</small><textarea name="services" rows="5"></textarea></label>
+    <label>Peter's email<input name="email" type="email" maxlength="120" required></label>
+    <div class="row"><button id="save">Generate preview</button><button type="button" id="cancel" class="ghost" hidden>Cancel edit</button></div>
+  </form>
+  <section class="card"><h2>Demo history</h2><ul id="history"></ul></section>
+</main>
+</body></html>
